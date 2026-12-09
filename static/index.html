@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 비서 시연 // MOZZIZ HQ Command Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="scene-orbit">
+  <!-- 1. Deep Space Viewport Canvas -->
+  <canvas id="spaceCanvas"></canvas>
+
+  <!-- 2. Scan Visual Overlay -->
+  <div id="scanWave" class="scan-wave" aria-hidden="true"></div>
+
+  <!-- 3. Armored Cockpit Canopy Frame -->
+  <div class="cockpit-frame" aria-hidden="true">
+    <div class="strut-top">
+      <div class="overhead-panel">
+        <span class="overhead-led"></span>
+        <span class="overhead-title">MOZZIZ HQ × U.S.S. S.I.Y.E.O.N // AI YOUTUBE COMMAND BRIDGE</span>
+        <span class="overhead-led"></span>
+      </div>
+    </div>
+    <div class="strut-left"><div class="strut-light"></div></div>
+    <div class="strut-right"><div class="strut-light"></div></div>
+    <div class="canopy-vignette"></div>
+  </div>
+
+  <!-- 4. Main Bridge Workspace -->
+  <div class="bridge-layout">
+    <!-- Top HUD Telemetry Strip -->
+    <header class="hud-top-bar">
+      <div class="hud-coord-box">
+        <span class="hud-label">CHANNEL</span>
+        <span id="hudTarget" class="hud-value">AI-EDU YT</span>
+      </div>
+      <div class="hud-status-pills">
+        <span id="pillJarvis" class="hud-pill online">● AI ENGINE: LINKING...</span>
+        <span id="pillHQ" class="hud-pill">● MOZZIZ HQ :8787</span>
+        <span id="pillWake" class="hud-pill">● 호출 대기: OFF</span>
+        <span id="pillVoice" class="hud-pill online">● 시연 음성: ON</span>
+        <span id="pillMode" class="hud-pill">모드: 일반 비서</span>
+        <span id="hudClock" class="hud-pill mono">00:00:00</span>
+      </div>
+      <div class="hud-coord-box right">
+        <span class="hud-label">QUEUE</span>
+        <span id="hudDispatchCount" class="hud-value">0 PKT</span>
+      </div>
+    </header>
+
+    <!-- Middle Viewport: 3 Floating Holographic Glass Panels -->
+    <main class="holo-viewport">
+      <!-- LEFT HOLO PANEL: 오늘의 일정 (TODAY'S SCHEDULE) + Compact Radar -->
+      <aside class="holo-panel holo-left">
+        <div class="holo-header">
+          <span class="holo-tag">📅 TODAY'S SCHEDULE</span>
+          <span id="scheduleProgress" class="holo-sub">0 / 0 DONE</span>
+        </div>
+
+        <!-- Schedule List -->
+        <div id="scheduleList" class="schedule-list"></div>
+
+        <!-- Quick Add Schedule Form -->
+        <form id="scheduleForm" class="schedule-form">
+          <div class="sch-form-row">
+            <input id="schTime" type="text" value="15:00" maxlength="5" class="sch-input-time" title="시간 (예: 15:00)" />
+            <select id="schCategory" class="sch-select">
+              <option value="대본">대본</option>
+              <option value="음성">음성</option>
+              <option value="이미지">이미지</option>
+              <option value="영상">영상</option>
+              <option value="일정">일정</option>
+            </select>
+          </div>
+          <div class="sch-form-row">
+            <input id="schTitle" type="text" placeholder="오늘의 일정 추가..." class="sch-input-title" autocomplete="off" />
+            <button type="submit" class="sch-add-btn">+ 추가</button>
+          </div>
+        </form>
+
+        <!-- Compact Tactical Radar & Subspace Spectrum -->
+        <div class="left-bottom-telemetry">
+          <canvas id="radarCanvas" width="96" height="96"></canvas>
+          <div class="left-mini-stats">
+            <div class="mini-stat-line"><span>AI LATENCY</span><strong id="valLatency">-- ms</strong></div>
+            <div class="mini-stat-line"><span>PIPELINE</span><strong id="valPipeline">READY</strong></div>
+            <canvas id="spectrumCanvas" width="145" height="36"></canvas>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER HOLO PANEL: AI 비서 시연 Command Screen -->
+      <section class="holo-panel holo-center">
+        <div class="holo-header center-header">
+          <div class="core-identity">
+            <div id="arcReactor" class="arc-reactor">
+              <div class="arc-r1"></div>
+              <div class="arc-r2"></div>
+              <div class="arc-dot"></div>
+            </div>
+            <div>
+              <div class="core-name">AI 비서 시연 // MOZZIZ HQ BRIDGE</div>
+              <div id="coreStateText" class="core-state">시연 대기 중 · "시연" 또는 "시연 일하자"로 호출하세요</div>
+            </div>
+          </div>
+          <div class="center-badges">
+            <span id="activeModeBadge" class="mode-badge">GENERAL</span>
+            <span id="activeModelBadge" class="model-badge">qwen3.5:2b</span>
+          </div>
+        </div>
+
+        <!-- Holographic Message Feed -->
+        <div id="chatFeed" class="chat-feed">
+          <div class="welcome-holo">
+            <div class="welcome-ring"></div>
+            <h3>AI 비서 시연 × MOZZIZ HQ 제작 사령실</h3>
+            <p>
+              좌측 <strong>오늘의 일정</strong>을 관리하고, 하단 <strong>[대본 · 음성 · 이미지 · 영상]</strong> 버튼을 눌러<br/>
+              AI 교육 유튜브 콘텐츠를 제작한 뒤 <strong>MOZZIZ HQ</strong>로 바로 연동하세요.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT HOLO PANEL: MOZZIZ HQ Link Matrix, Orbital Holo & Event Log -->
+      <aside class="holo-panel holo-right">
+        <div class="holo-header">
+          <span class="holo-tag">MOZZIZ HQ // LINK</span>
+          <span id="sceneBadge" class="holo-sub">EARTH ORBIT</span>
+        </div>
+
+        <div class="orbital-wrap">
+          <canvas id="orbitalCanvas" width="210" height="106"></canvas>
+        </div>
+
+        <!-- External System Integration Status -->
+        <div class="link-matrix">
+          <div class="section-mini-title">CONNECTED NODES</div>
+          <div class="link-item">
+            <span>OpenJarvis (:8000)</span>
+            <span id="nodeJarvis" class="node-badge">CHK</span>
+          </div>
+          <div class="link-item">
+            <span>MOZZIZ HQ (:8787)</span>
+            <span id="nodeHQ" class="node-badge">STANDBY</span>
+          </div>
+          <div class="link-item">
+            <span>ComfyUI GPU (:8188)</span>
+            <span id="nodeComfy" class="node-badge">STANDBY</span>
+          </div>
+          <div class="link-item">
+            <span>Typecast 시연 TTS</span>
+            <span id="nodeTTS" class="node-badge">CHK</span>
+          </div>
+        </div>
+
+        <div class="model-panel">
+          <div class="section-mini-title">AI CORE MODEL</div>
+          <div id="modelButtons" class="model-btn-group">
+            <button class="model-chip active" data-model="qwen3.5:2b">qwen3.5:2b</button>
+            <button class="model-chip" data-model="qwen3.5:4b">qwen3.5:4b</button>
+            <button class="model-chip" data-model="qwen2.5-coder:3b">qwen2.5-coder:3b</button>
+          </div>
+        </div>
+
+        <div class="syslog-wrap">
+          <div class="section-mini-title">BRIDGE EVENT TELEMETRY</div>
+          <div id="sysLog" class="syslog-box"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Physical Tactile Control Console Deck -->
+    <footer class="control-deck">
+      <!-- LEFT CONSOLE BAY: AI YouTube 4-Stage Production Switches -->
+      <div class="console-bay bay-left">
+        <div class="bay-title">AI YOUTUBE PRODUCTION DECK</div>
+        <div class="switch-grid">
+          <button id="btnModeScript" class="tactile-btn cyan-accent" data-mode="script">
+            <span class="led-bar"></span>
+            <span class="btn-code">SCR-01</span>
+            <span class="btn-label">📝 대본 생성</span>
+            <span class="btn-state" id="stateScript">READY</span>
+          </button>
+          <button id="btnModeVoice" class="tactile-btn green-accent" data-mode="voice">
+            <span class="led-bar"></span>
+            <span class="btn-code">VOX-02</span>
+            <span class="btn-label">🎙️ 음성 제작</span>
+            <span class="btn-state" id="stateVoiceMode">READY</span>
+          </button>
+          <button id="btnModeImage" class="tactile-btn amber-accent" data-mode="image">
+            <span class="led-bar"></span>
+            <span class="btn-code">IMG-03</span>
+            <span class="btn-label">🎨 이미지·썸네일</span>
+            <span class="btn-state" id="stateImage">READY</span>
+          </button>
+          <button id="btnModeVideo" class="tactile-btn red-accent" data-mode="video">
+            <span class="led-bar"></span>
+            <span class="btn-code">VID-04</span>
+            <span class="btn-label">🎬 영상·자막스펙</span>
+            <span class="btn-state" id="stateVideo">READY</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CENTER CONSOLE BAY: YouTube Quick Macros + Wake/Mic + Command Input -->
+      <div class="console-bay bay-center">
+        <div class="macro-row">
+          <button id="btnMacroSchedule" class="macro-btn">📅 오늘 일정 브리핑</button>
+          <button id="btnMacroShorts" class="macro-btn">⚡ 쇼츠 3편 기획</button>
+          <button id="btnMacroLongform" class="macro-btn">🎓 롱폼 강의 대본</button>
+          <button id="btnMacroDispatch" class="macro-btn dispatch-macro">🚀 HQ 관제 전송</button>
+        </div>
+
+        <div class="comm-console-row">
+          <button id="btnWake" class="wake-transceiver" title='켜두면 "시연" 또는 "시연 일하자" 음성 호출에 즉시 응답합니다'>
+            <span class="wake-dot"></span>
+            <span id="wakeIcon" class="mic-icon">👂</span>
+            <span id="wakeText" class="mic-text">호출 대기</span>
+          </button>
+
+          <button id="btnMic" class="mic-transceiver" title="클릭하여 음성 녹음 시작 / 다시 클릭하여 전송">
+            <span class="mic-ring"></span>
+            <span id="micIcon" class="mic-icon">🎤</span>
+            <span id="micText" class="mic-text">수동 녹음</span>
+          </button>
+
+          <div class="input-housing">
+            <canvas id="micWaveCanvas" class="mic-wave-canvas" width="320" height="36"></canvas>
+            <input
+              id="commandInput"
+              type="text"
+              placeholder='시연에게 주제나 명령을 입력하세요... (예: ChatGPT 업무활용 쇼츠 대본 써줘)'
+              autocomplete="off"
+            />
+          </div>
+
+          <button id="btnSend" class="transmit-btn">
+            <span>TRANSMIT</span>
+            <small>전송 ▸</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT CONSOLE BAY: Bridge Audio, Warp/Viewport & Reset -->
+      <div class="console-bay bay-right">
+        <div class="bay-title">BRIDGE &amp; AUDIO CONTROLS</div>
+        <div class="switch-grid">
+          <button id="btnVoice" class="tactile-btn green-accent active">
+            <span class="led-bar"></span>
+            <span class="btn-code">AUD-01</span>
+            <span class="btn-label">🔊 시연 음성</span>
+            <span class="btn-state" id="stateVoice">ON</span>
+          </button>
+          <button id="btnSfx" class="tactile-btn cyan-accent active">
+            <span class="led-bar"></span>
+            <span class="btn-code">AUD-02</span>
+            <span class="btn-label">🎛️ 콘솔 효과음</span>
+            <span class="btn-state" id="stateSfx">ON</span>
+          </button>
+          <button id="btnWarpScene" class="tactile-btn amber-accent">
+            <span class="led-bar"></span>
+            <span class="btn-code">VIS-03</span>
+            <span class="btn-label">⚡ 워프·뷰포트</span>
+            <span class="btn-state" id="stateScene">ORBIT</span>
+          </button>
+          <button id="btnClear" class="tactile-btn red-accent">
+            <span class="led-bar"></span>
+            <span class="btn-code">MEM-04</span>
+            <span class="btn-label">🗑️ 로그 초기화</span>
+            <span class="btn-state">RESET</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden Audio Player for Typecast Voice -->
+  <audio id="voicePlayer" preload="auto"></audio>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

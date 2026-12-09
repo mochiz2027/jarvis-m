@@ -1,0 +1,30 @@
+[
+  {
+    "id": "sch-1",
+    "time": "09:30",
+    "title": "AI 교육 쇼츠 3편 트렌드 및 대본 기획",
+    "category": "대본",
+    "done": false
+  },
+  {
+    "id": "sch-2",
+    "time": "11:00",
+    "title": "시연 보이스(Typecast) 나레이션 녹음 및 검수",
+    "category": "음성",
+    "done": false
+  },
+  {
+    "id": "sch-3",
+    "time": "14:00",
+    "title": "ComfyUI 롱폼 강의 썸네일 시안 생성",
+    "category": "이미지",
+    "done": false
+  },
+  {
+    "id": "sch-4",
+    "time": "16:30",
+    "title": "컷 편집 스펙 확정 & 자동 자막(SRT) 점검",
+    "category": "영상",
+    "done": false
+  }
+]

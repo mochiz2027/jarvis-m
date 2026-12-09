@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.wav
+.venv/
+venv/
+.DS_Store
+legacy/
+data/dispatches/
